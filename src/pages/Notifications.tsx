@@ -52,6 +52,64 @@ type Stats = {
   }
 }
 
+const notificationTemplates = [
+  {
+    id: 'good-morning',
+    label: '\u2600\uFE0F Good Morning',
+    name: 'Good Morning Campaign',
+    title: 'Good morning! \u2600\uFE0F',
+    body: 'A fresh day brings new possibilities. Open LovyDate, discover new people, and see where a conversation takes you!',
+  },
+  {
+    id: 'good-afternoon',
+    label: '\uD83C\uDF24\uFE0F Good Afternoon',
+    name: 'Good Afternoon Campaign',
+    title: 'A little afternoon hello! \uD83D\uDC9C',
+    body: 'Take a little break and explore LovyDate. There may be someone interesting waiting to connect with you!',
+  },
+  {
+    id: 'good-evening',
+    label: '\uD83C\uDF07 Good Evening',
+    name: 'Good Evening Campaign',
+    title: 'Good evening! \uD83C\uDF07',
+    body: 'Your evening is a great time to make a new connection. Open LovyDate and discover interesting people!',
+  },
+  {
+    id: 'good-night',
+    label: '\uD83C\uDF19 Good Night',
+    name: 'Good Night Campaign',
+    title: 'Wishing you a lovely night! \uD83C\uDF19',
+    body: 'Before you call it a day, take a moment to check LovyDate. Your next conversation could be just around the corner!',
+  },
+  {
+    id: 'new-update',
+    label: '\uD83D\uDE80 New LovyDate Update',
+    name: 'LovyDate New Update Announcement',
+    title: 'A new LovyDate update is here! \uD83D\uDE80',
+    body: 'We have been working to improve your LovyDate experience. Update or open the app and explore what is new!',
+  },
+  {
+    id: 'new-features',
+    label: '\u2728 New Features Announcement',
+    name: 'LovyDate New Features Announcement',
+    title: 'Something new is waiting for you! \u2728',
+    body: 'There is more to explore on LovyDate. Open the app and check out the latest experience!',
+  },
+  {
+    id: 'discover',
+    label: '\uD83D\uDC9C Discover Someone',
+    name: 'Discover Someone New Campaign',
+    title: 'Someone new to discover? \uD83D\uDC9C',
+    body: 'Your next interesting conversation could be one discovery away. Open LovyDate and explore!',
+  },
+  {
+    id: 'come-back',
+    label: '\uD83D\uDC8C Come Back Reminder',
+    name: 'LovyDate Come Back Campaign',
+    title: 'It has been a while! \uD83D\uDC8C',
+    body: 'There is always something new to discover on LovyDate. Come back, explore, and enjoy connecting!',
+  },
+]
 const statusStyles: Record<string, string> = {
   SENT: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
   SENDING: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
@@ -179,6 +237,7 @@ export default function Notifications() {
   const [audienceType, setAudienceType] = useState('everyone')
   const [scheduleAt, setScheduleAt] = useState('')
   const [actionType, setActionType] = useState('DRAFT')
+  const [selectedTemplate, setSelectedTemplate] = useState('')
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -232,6 +291,7 @@ export default function Notifications() {
     setAudienceType('everyone')
     setScheduleAt('')
     setActionType('DRAFT')
+    setSelectedTemplate('')
   }
 
   const closeModals = () => {
@@ -698,6 +758,44 @@ export default function Notifications() {
                         {error}
                       </div>
                     )}
+
+                    <div className="rounded-2xl border border-pink-500/20 bg-pink-500/[0.04] p-4">
+                      <div className="mb-2 flex items-center gap-2">
+                        <Sparkles size={16} className="text-pink-400" />
+                        <label htmlFor="notification-template" className="text-sm font-semibold text-zinc-100">
+                          Start with a template
+                        </label>
+                      </div>
+                      <select
+                        id="notification-template"
+                        value={selectedTemplate}
+                        onChange={e => {
+                          const selectedId = e.target.value
+                          setSelectedTemplate(selectedId)
+                          const template = notificationTemplates.find(item => item.id === selectedId)
+                          if (!template) return
+
+                          setName(template.name)
+                          setTitle(template.title)
+                          setBody(template.body)
+                          setAudienceType('everyone')
+                          setActionType('DRAFT')
+                          setScheduleAt('')
+                          setError('')
+                        }}
+                        className="w-full rounded-xl border border-white/[0.09] bg-[#09090c] px-4 py-3 text-sm text-white outline-none focus:border-pink-500/50 focus:ring-2 focus:ring-pink-500/10"
+                      >
+                        <option value="">Choose a ready-made campaign...</option>
+                        {notificationTemplates.map(template => (
+                          <option key={template.id} value={template.id}>
+                            {template.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-2 text-xs text-zinc-500">
+                        Selecting a template fills the campaign fields. You can edit everything before saving, sending, or scheduling.
+                      </p>
+                    </div>
 
                     <div>
                       <div className="mb-2 flex items-center justify-between">
