@@ -1,77 +1,56 @@
+import { useLocation } from "react-router-dom";
+import { LogOut, ChevronRight } from "lucide-react";
 
-import {
-  Search,
-  Bell,
-  ChevronDown,
-} from "lucide-react";
+const pageNames: Record<string, string> = {
+  "/": "Dashboard",
+  "/analytics": "Analytics",
+  "/users": "User Management",
+  "/moderation": "Moderation",
+  "/lovy-world": "Lovy World",
+  "/content": "Content Management",
+  "/notifications": "Notifications",
+  "/system-health": "System Health",
+  "/settings": "Settings",
+};
 
-export default function Topbar() {
+type Props = {
+  displayName?: string;
+  onLogout: () => void;
+};
+
+export default function Topbar({ displayName, onLogout }: Props) {
+  const location = useLocation();
+  const title = pageNames[location.pathname] || "Management";
+
   return (
-    <header className="h-16 sm:h-20 border-b border-white/[0.07] bg-[#0d0d10] pl-16 pr-4 sm:pl-20 sm:pr-6 md:px-8 flex items-center justify-between sticky top-0 z-20 min-w-0">
-      {/* Page title */}
+    <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-4 border-b border-white/[0.07] bg-[#0c0c12]/95 px-5 pl-[76px] backdrop-blur-xl sm:px-7 sm:pl-[76px] md:px-9">
       <div className="min-w-0">
-        <h2 className="text-white font-semibold text-base sm:text-lg truncate">
-          Dashboard
-        </h2>
-
-        <p className="hidden xs:block text-xs text-zinc-500 truncate">
-          Welcome to LovyDate Control Center
-        </p>
+        <div className="mb-1 hidden items-center gap-2 text-[10px] font-medium tracking-wide text-zinc-600 sm:flex">
+          <span>LOVYDATE</span>
+          <ChevronRight size={11} />
+          <span className="text-zinc-400">CONTROL CENTER</span>
+        </div>
+        <h1 className="truncate text-lg font-semibold tracking-tight text-white sm:text-xl">{title}</h1>
       </div>
 
-      {/* Right actions */}
-      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-        {/* Search */}
-        <div className="hidden md:flex items-center gap-2 bg-[#17171c] border border-white/[0.07] rounded-lg px-3 py-2 w-48 lg:w-64">
-          <Search size={17} className="text-zinc-500 shrink-0" />
-
-          <input
-            type="text"
-            placeholder="Search anything..."
-            className="bg-transparent outline-none text-sm text-white placeholder:text-zinc-600 w-full min-w-0"
-          />
-
-          <span className="text-[10px] text-zinc-600 whitespace-nowrap">
-            ⌘ K
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="hidden items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2 sm:flex">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-500/10 text-xs font-bold text-pink-300">
+            {(displayName || "SA").slice(0, 2).toUpperCase()}
           </span>
+          <div className="max-w-[150px]">
+            <p className="truncate text-xs font-semibold text-zinc-200">{displayName || "Administrator"}</p>
+            <p className="text-[10px] text-zinc-500">Admin account</p>
+          </div>
         </div>
 
-        {/* Notifications */}
         <button
           type="button"
-          aria-label="Notifications"
-          className="relative text-zinc-400 hover:text-white transition-colors p-1"
+          onClick={onLogout}
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs font-medium text-zinc-300 transition hover:border-red-400/20 hover:bg-red-500/10 hover:text-red-300"
         >
-          <Bell size={20} />
-
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-pink-500" />
-        </button>
-
-        <div className="h-8 w-px bg-white/[0.08]" />
-
-        {/* Admin profile */}
-        <button
-          type="button"
-          className="flex items-center gap-2 sm:gap-3 min-w-0"
-        >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-pink-500/15 border border-pink-500/20 flex items-center justify-center text-pink-400 font-semibold text-xs sm:text-sm">
-            SA
-          </div>
-
-          <div className="hidden sm:block text-left min-w-0">
-            <p className="text-sm text-white font-medium whitespace-nowrap">
-              Super Admin
-            </p>
-
-            <p className="text-[11px] text-zinc-500 whitespace-nowrap">
-              Platform Owner
-            </p>
-          </div>
-
-          <ChevronDown
-            size={15}
-            className="text-zinc-500 hidden sm:block shrink-0"
-          />
+          <LogOut size={15} />
+          <span className="hidden sm:inline">Logout</span>
         </button>
       </div>
     </header>
