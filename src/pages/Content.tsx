@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Search, Image, MessageSquare, FileText, Eye, RefreshCw,
-  Loader2, X, Trash2, RotateCcw, ChevronDown, AlertTriangle
+  Loader2, X, Trash2, RotateCcw, ChevronDown, AlertTriangle, Pin, PinOff
 } from 'lucide-react'
 import api from '../lib/api'
 
@@ -27,6 +27,8 @@ type ContentItem = {
   commentsCount?: number
   sourceType?: 'profile' | 'post'
   isPrimary?: boolean
+  isPinned?: boolean
+  pinnedAt?: string | null
 }
 
 const tabs: { id: Tab; label: string; icon: typeof Image }[] = [
@@ -135,6 +137,50 @@ export default function Content() {
       await fetchItems()
     } catch (err: any) {
       setError(err.response?.data?.error?.message || 'Restore failed.')
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function togglePostPin(item: ContentItem) {
+    if (tab !== 'feed') return
+
+    const nextPinned = !item.isPinned
+
+    try {
+      setActionLoading(true)
+      setError('')
+
+      const response = await api.post(
+        `/feed/${item.id}/${nextPinned ? 'pin' : 'unpin'}`,
+        {}
+      )
+      const updated = response.data.data
+
+      setItems(previous => previous.map(current =>
+        current.id === item.id
+          ? {
+              ...current,
+              isPinned: Boolean(updated.isPinned),
+              pinnedAt: updated.pinnedAt || null,
+            }
+          : current
+      ))
+
+      setSelected(previous =>
+        previous?.id === item.id
+          ? {
+              ...previous,
+              isPinned: Boolean(updated.isPinned),
+              pinnedAt: updated.pinnedAt || null,
+            }
+          : previous
+      )
+    } catch (err: any) {
+      setError(
+        err.response?.data?.error?.message ||
+        'Unable to update pin status. Check feed moderation permission.'
+      )
     } finally {
       setActionLoading(false)
     }
@@ -393,6 +439,11 @@ export default function Content() {
                         <p className="text-sm text-zinc-200 line-clamp-2">
                           {getContentText(item) || 'No text content'}
                         </p>
+                        {tab === 'feed' && item.isPinned && (
+                          <span className="inline-flex items-center gap-1 mt-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                            <Pin size={11} /> Pinned
+                          </span>
+                        )}
                         <p className="text-[11px] text-zinc-600 mt-1 break-all">
                           {item.id}
                         </p>
@@ -426,6 +477,21 @@ export default function Content() {
 
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-2">
+                      {tab === 'feed' && (
+                        <button
+                          onClick={() => togglePostPin(item)}
+                          disabled={actionLoading}
+                          title={item.isPinned ? 'Unpin post' : 'Pin post'}
+                          aria-label={item.isPinned ? 'Unpin post' : 'Pin post'}
+                          className={`rounded-lg p-2 disabled:opacity-50 ${
+                            item.isPinned
+                              ? 'text-amber-300 bg-amber-400/10 hover:bg-amber-400/20'
+                              : 'text-zinc-400 hover:bg-amber-400/10 hover:text-amber-300'
+                          }`}
+                        >
+                          {item.isPinned ? <PinOff size={16} /> : <Pin size={16} />}
+                        </button>
+                      )}
                       <button
                         onClick={() => setSelected(item)}
                         title="View details"
@@ -498,6 +564,11 @@ export default function Content() {
                   <p className="text-sm text-zinc-200 line-clamp-3 break-words">
                     {getContentText(item) || 'No text content'}
                   </p>
+                  {tab === 'feed' && item.isPinned && (
+                    <span className="inline-flex items-center gap-1 mt-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                      <Pin size={11} /> Pinned
+                    </span>
+                  )}
                   <p className="text-[10px] text-zinc-600 mt-1 break-all">
                     {item.id}
                   </p>
@@ -543,7 +614,22 @@ export default function Content() {
                   {pretty(item.moderationStatus)}
                 </span>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {tab === 'feed' && (
+                    <button
+                      onClick={() => togglePostPin(item)}
+                      disabled={actionLoading}
+                      title={item.isPinned ? 'Unpin post' : 'Pin post'}
+                      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs disabled:opacity-50 ${
+                        item.isPinned
+                          ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+                          : 'border-white/10 text-zinc-300 hover:border-amber-400/30 hover:text-amber-300'
+                      }`}
+                    >
+                      {item.isPinned ? <PinOff size={14} /> : <Pin size={14} />}
+                      {item.isPinned ? 'Unpin' : 'Pin'}
+                    </button>
+                  )}
                   <button
                     onClick={() => setSelected(item)}
                     className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-zinc-300 hover:border-pink-500/30 hover:text-pink-300"
